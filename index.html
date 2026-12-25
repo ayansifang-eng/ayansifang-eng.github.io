@@ -10,17 +10,19 @@
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
     header { background: linear-gradient(135deg, #152e60 0%, #2563eb 100%); color: #fff; padding: 64px 24px; text-align: center; }
     header h1 { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
-    header p { max-width: 640px; margin: 0 auto; font-size: 1.1rem; opacity: 0.92; }
-    main { max-width: 920px; margin: -32px auto 64px; padding: 0 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 32px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05); }
-    .badge { display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; background: #eff6ff; color: var(--accent); margin-bottom: 12px; }
-    .card h2 { font-size: 1.35rem; margin-bottom: 10px; }
-    .card p { color: var(--muted); font-size: 0.96rem; margin-bottom: 18px; }
+    header p { max-width: 660px; margin: 0 auto; font-size: 1.1rem; opacity: 0.92; }
+    main { max-width: 1040px; margin: -32px auto 64px; padding: 0 20px; }
+    .section-title { font-size: 1.15rem; font-weight: 700; color: #334155; margin: 28px 0 14px; letter-spacing: -0.01em; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05); display: flex; flex-direction: column; }
+    .badge { display: inline-block; width: fit-content; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; background: #eff6ff; color: var(--accent); margin-bottom: 10px; }
+    .badge.shopify { background: #ecfdf5; color: #047857; }
+    .card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.93rem; margin-bottom: 16px; flex-grow: 1; }
     .links { display: flex; gap: 14px; flex-wrap: wrap; }
-    .links a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.92rem; }
+    .links a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
     .links a:hover { text-decoration: underline; }
-    .about { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    .about { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-top: 32px; }
     .about h3 { font-size: 1.15rem; margin-bottom: 10px; }
     .about p { color: var(--muted); font-size: 0.95rem; margin-bottom: 8px; }
     footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px 20px 48px; }
@@ -34,20 +36,111 @@
   <main>
     <div class="grid">
       <div class="card">
+        <span class="badge shopify">Shopify App</span>
+        <h2>BulkUndo: Bulk Product Editor</h2>
+        <p>Safe, pay-as-you-go bulk product editor for Shopify merchants with live before/after diff preview and instant 1-click rollback protection.</p>
+        <div class="links">
+          <a href="https://bulkundo-editor-production.up.railway.app/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+          <a href="mailto:ayansifang@gmail.com">Support</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge shopify">Shopify App</span>
+        <h2>ProofGate: Artwork Approval</h2>
+        <p>Streamlined digital proof &amp; artwork approval workflow for custom-print and personalized Shopify merchants with instant order tagging and client approval links.</p>
+        <div class="links">
+          <a href="https://proofgate-production-6cb55c3a.up.railway.app/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+          <a href="mailto:ayansifang@gmail.com">Support</a>
+        </div>
+      </div>
+      <div class="card">
         <span class="badge">iOS App</span>
         <h2>ProofSnap: Inspection &amp; Job PDF</h2>
-        <p>100% offline timestamped &amp; GPS-verified photo inspection app for landlords, tenants, contractors, and fleet operators. Create tamper-evident PDF reports with dual signatures in 60 seconds.</p>
+        <p>100% offline timestamped &amp; GPS-verified photo inspection app for landlords, tenants, contractors, and fleet operators. Create tamper-evident PDF reports with dual signatures.</p>
         <div class="links">
           <a href="/proofsnap/support.html">Support &amp; FAQ</a>
           <a href="/proofsnap/privacy.html">Privacy Policy</a>
         </div>
       </div>
       <div class="card">
-        <span class="badge">Shopify App</span>
-        <h2>BulkUndo: Bulk Product Editor</h2>
-        <p>Safe, pay-as-you-go bulk product editor for Shopify merchants with live before/after diff preview and instant 1-click rollback protection.</p>
+        <span class="badge">iOS App</span>
+        <h2>PassSnap: Passport &amp; ID Photo</h2>
+        <p>On-device passport, visa, and ID photo maker with automatic background removal, biometric alignment guides, and ready-to-print 4&times;6 sheets.</p>
         <div class="links">
-          <a href="https://bulkundo-editor-production.up.railway.app/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+          <a href="/passsnap/support.html">Support &amp; FAQ</a>
+          <a href="/passsnap/privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge">iOS App</span>
+        <h2>ShrinkKit: PDF &amp; Photo Shrink</h2>
+        <p>Offline PDF compressor, batch photo resizer, and HEIC/PNG/JPEG converter with target file-size presets for email, portals, and web uploads.</p>
+        <div class="links">
+          <a href="/shrinkkit/support.html">Support &amp; FAQ</a>
+          <a href="/shrinkkit/privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge">iOS App</span>
+        <h2>SignLite: Offline PDF Signer</h2>
+        <p>Fast, private PDF signing and form-filling tool with Apple Pencil or finger signatures, dates, initials, checkmarks, and flattened PDF export.</p>
+        <div class="links">
+          <a href="/signlite/support.html">Support &amp; FAQ</a>
+          <a href="/signlite/privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge">iOS App</span>
+        <h2>BlurShield: Face &amp; Photo Blur</h2>
+        <p>One-tap on-device face, license plate, and sensitive text redaction using Gaussian blur, pixelation, or solid blackout bars with EXIF metadata stripping.</p>
+        <div class="links">
+          <a href="/blurshield/support.html">Support &amp; FAQ</a>
+          <a href="/blurshield/privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge">iOS App</span>
+        <h2>VidSlim: Video Shrink &amp; Audio</h2>
+        <p>Offline video compressor with target MB presets for WhatsApp, Discord, and email, plus instant lossless M4A audio extraction.</p>
+        <div class="links">
+          <a href="/vidslim/support.html">Support &amp; FAQ</a>
+          <a href="/vidslim/privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge">iOS App</span>
+        <h2>DecibelLog: Sound &amp; dB Meter</h2>
+        <p>Precision real-time sound level meter with Min/Avg/Peak dB tracking, timestamped noise event logs, and shareable PDF/CSV reports.</p>
+        <div class="links">
+          <a href="/decibellog/support.html">Support &amp; FAQ</a>
+          <a href="/decibellog/privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge">iOS App</span>
+        <h2>QRCraft: Offline QR &amp; Barcode</h2>
+        <p>Fast, static QR code &amp; barcode generator and scanner supporting Wi-Fi, vCard, and URLs with crisp high-res exports and zero tracking redirects.</p>
+        <div class="links">
+          <a href="/qrcraft/support.html">Support &amp; FAQ</a>
+          <a href="/qrcraft/privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge">iOS App</span>
+        <h2>AudioTrim: Ringtone &amp; Cut</h2>
+        <p>Precision offline audio trimmer, fade-in/out editor, and M4R/M4A/WAV converter for voice memos, podcasts, and custom iPhone ringtones.</p>
+        <div class="links">
+          <a href="/audiotrim/support.html">Support &amp; FAQ</a>
+          <a href="/audiotrim/privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge">iOS App</span>
+        <h2>StitchLong: Scroll Screenshot</h2>
+        <p>Automatic vertical and horizontal screenshot stitcher with smart overlap detection and crisp lossless long-image export—100% on-device.</p>
+        <div class="links">
+          <a href="/stitchlong/support.html">Support &amp; FAQ</a>
+          <a href="/stitchlong/privacy.html">Privacy Policy</a>
         </div>
       </div>
     </div>
