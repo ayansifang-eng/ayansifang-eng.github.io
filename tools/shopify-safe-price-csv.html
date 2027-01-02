@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Shopify Safe Price CSV Cleaner &amp; Backup Tool (No Inventory Overwrite)</title>
+  <meta name="description" content="Free 100% browser-local tool to strip inventory, descriptions, and image columns from Shopify product CSV exports before bulk price updates. Prevent accidental inventory overwrites and generate a rollback backup CSV." />
+  <meta name="keywords" content="shopify bulk price csv cleaner, shopify csv overwrite inventory, shopify bulk edit undo backup, shopify price update csv template, revert shopify sale prices" />
+  <link rel="canonical" href="https://ayansifang-eng.github.io/tools/shopify-safe-price-csv.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does re-importing a Shopify product CSV overwrite inventory?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "When you export a full Shopify product CSV, wait to edit prices, and re-import with Overwrite checked, any inventory columns left in the CSV can overwrite stock sold during that time. Stripping the CSV down to only Handle, Option values, Variant SKU, Variant Price, and Variant Compare At Price prevents touching inventory."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does this tool upload my store's product data to any server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Everything runs 100% locally in your web browser using JavaScript. Your CSV file never leaves your computer."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I undo a Shopify bulk price edit without managing CSV files?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Shopify's native bulk editor has no built-in undo button. You can either keep a stripped backup CSV generated here, or use BulkUndo on the Shopify App Store for live before/after previews and free 1-Click Undo snapshots directly inside Shopify Admin."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --ink: #0f172a; --muted: #475569; --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --green: #008060; --green-dark: #00664d; --green-bg: #ecfdf5; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #064e3b 0%, #008060 100%); color: #fff; padding: 48px 20px 64px; text-align: center; }
+    header .pill { display: inline-block; background: rgba(255,255,255,0.16); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 12px; }
+    header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; max-width: 780px; margin: 0 auto 10px; }
+    header p { max-width: 680px; margin: 0 auto; font-size: 1.02rem; opacity: 0.92; }
+    main { max-width: 980px; margin: -36px auto 64px; padding: 0 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); margin-bottom: 20px; }
+    .dropzone { border: 2px dashed #94a3b8; border-radius: 12px; padding: 36px 20px; text-align: center; background: #f8fafc; cursor: pointer; transition: border-color .15s, background .15s; }
+    .dropzone:hover, .dropzone.drag { border-color: var(--green); background: var(--green-bg); }
+    .dropzone strong { display: block; font-size: 1.05rem; margin-bottom: 6px; }
+    .dropzone span { font-size: 0.88rem; color: var(--muted); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border-radius: 8px; font-size: 0.92rem; font-weight: 600; border: 1px solid transparent; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-sec { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+    .btn-sec:hover { background: #f1f5f9; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    select, input[type="number"] { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+    .stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .stat .k { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat .v { font-size: 1.35rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .old { text-decoration: line-through; color: #94a3b8; margin-right: 6px; }
+    .new { color: #047857; font-weight: 700; }
+    .cta-box { background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%); border: 1px solid #86efac; border-radius: 16px; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .cta-box h2 { font-size: 1.15rem; color: #065f46; margin-bottom: 4px; }
+    .cta-box p { font-size: 0.92rem; color: #166534; max-width: 620px; }
+    .faq h3 { font-size: 1rem; margin: 14px 0 4px; }
+    .faq p { font-size: 0.92rem; color: var(--muted); }
+    .hidden { display: none; }
+    footer { text-align: center; color: var(--muted); font-size: 0.84rem; padding: 12px 20px 44px; }
+    footer a { color: var(--green); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="pill">100% Free · Runs Locally in Your Browser · Zero Uploads</div>
+    <h1>Shopify Safe Price CSV Cleaner &amp; Rollback Backup Tool</h1>
+    <p>Strip risky Inventory, Description, and Image columns from your Shopify product CSV before bulk-updating prices — so re-importing never overwrites live stock counts.</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <div id="dropzone" class="dropzone">
+        <strong>Drop your Shopify Products Export (.csv) here</strong>
+        <span>or click to choose a file · Processed 100% offline in your browser</span>
+        <input id="fileInput" type="file" accept=".csv,text/csv" class="hidden" />
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+        <button id="sampleBtn" type="button" class="btn btn-sec">Load Sample Shopify CSV</button>
+        <span style="font-size:0.82rem; color:#64748b;">Keeps only: <code>Handle</code>, <code>Title</code>, <code>Option1–3 Value</code>, <code>Variant SKU</code>, <code>Variant Price</code>, <code>Variant Compare At Price</code></span>
+      </div>
+
+      <div id="workspace" class="hidden">
+        <div class="stat-row">
+          <div class="stat"><div class="k">Variant Rows</div><div class="v" id="statRows">0</div></div>
+          <div class="stat"><div class="k">Risky Columns Stripped</div><div class="v" id="statStripped" style="color:#047857;">0</div></div>
+          <div class="stat"><div class="k">Inventory Column</div><div class="v" style="color:#047857;">Removed ✓</div></div>
+        </div>
+
+        <div class="controls">
+          <div>
+            <label for="mode">Optional Bulk Price Adjustment</label>
+            <select id="mode">
+              <option value="none">Clean columns only (keep current prices)</option>
+              <option value="pct_down">Decrease prices by % (Sale)</option>
+              <option value="pct_up">Increase prices by %</option>
+              <option value="amt_down">Decrease prices by fixed $</option>
+              <option value="amt_up">Increase prices by fixed $</option>
+            </select>
+          </div>
+          <div>
+            <label for="amount">Amount (% or $)</label>
+            <input id="amount" type="number" step="0.01" min="0" value="15" />
+          </div>
+          <div>
+            <label for="rounding">Price Ending</label>
+            <select id="rounding">
+              <option value="exact">Exact (2 decimals)</option>
+              <option value="99">Charm pricing (.99)</option>
+              <option value="95">Charm pricing (.95)</option>
+              <option value="whole">Nearest whole dollar (.00)</option>
+            </select>
+          </div>
+          <div>
+            <label for="compareAt">Compare-At Price</label>
+            <select id="compareAt">
+              <option value="keep">Keep existing Compare-At</option>
+              <option value="orig">Set Compare-At = Original Price (on discounts)</option>
+              <option value="clear">Clear Compare-At Price</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="downloadClean" type="button" class="btn btn-primary">Download Safe Price Update CSV</button>
+          <button id="downloadBackup" type="button" class="btn btn-sec">Download Original Price Rollback Backup CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Handle</th><th>Variant</th><th>SKU</th><th>Price (Before → After)</th><th>Compare-At</th></tr>
+            </thead>
+            <tbody id="previewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h2>Prefer Live Previews + 1-Click Undo Directly Inside Shopify Admin?</h2>
+        <p>Skip manual CSV exports completely. <strong>BulkUndo: Bulk Product Editor</strong> shows a live before/after diff and automatically saves a rollback snapshot for every edit (1-Click Undo is always free). Free to install with 3 free bulk jobs included — pay-as-you-go credits or Unlimited Pro.</p>
+      </div>
+      <a class="btn btn-primary" href="https://apps.shopify.com/bulkundo-editor" target="_blank" rel="noopener noreferrer">View BulkUndo on Shopify App Store ↗</a>
+    </div>
+
+    <div class="card faq">
+      <h2 style="font-size:1.15rem; margin-bottom:8px;">Frequently Asked Questions</h2>
+      <h3>Why does importing a Shopify CSV sometimes mess up inventory?</h3>
+      <p>Shopify exports include inventory columns by default. If orders come in between exporting and re-importing your CSV with "Overwrite products with matching handles" enabled, Shopify can overwrite your live inventory back to the stale numbers in your file. Removing inventory columns prevents this completely.</p>
+      <h3>How do I safely revert prices after a weekend sale?</h3>
+      <p>Download the <strong>Original Price Rollback Backup CSV</strong> above before starting your sale. When the sale ends, re-import that backup CSV in Shopify Admin → Products → Import (check "Overwrite products with matching handles") to restore exact pre-sale prices without touching stock levels.</p>
+      <h3>Is my store catalog private?</h3>
+      <p>Yes. This page is a pure static HTML/JavaScript utility hosted on GitHub Pages. Your CSV is parsed in your browser's memory and is never uploaded anywhere.</p>
+    </div>
+  </main>
+
+  <footer>
+    Built by <a href="https://ayansifang-eng.github.io/">Beijing Lingyun Technology Co., Ltd.</a> ·
+    <a href="https://apps.shopify.com/bulkundo-editor">BulkUndo on Shopify App Store</a>
+  </footer>
+
+  <script>
+    const SAFE_COLS = [
+      "Handle", "Title", "Option1 Name", "Option1 Value",
+      "Option2 Name", "Option2 Value", "Option3 Name", "Option3 Value",
+      "Variant SKU", "Variant Price", "Variant Compare At Price"
+    ];
+
+    let parsedHeaders = [];
+    let parsedRows = [];
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], field = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (c === '"' && next === '"') { field += '"'; i++; }
+          else if (c === '"') { inQuotes = false; }
+          else { field += c; }
+        } else {
+          if (c === '"') { inQuotes = true; }
+          else if (c === ',') { row.push(field); field = ""; }
+          else if (c === '\r' && next === '\n') { row.push(field); rows.push(row); row = []; field = ""; i++; }
+          else if (c === '\n' || c === '\r') { row.push(field); rows.push(row); row = []; field = ""; }
+          else { field += c; }
+        }
+      }
+      if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+      return rows.filter(r => r.some(cell => cell.trim() !== ""));
+    }
+
+    function escapeCSV(val) {
+      const s = String(val ?? "");
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function applyRounding(val, mode) {
+      if (val < 0) val = 0;
+      if (mode === "99") return Math.max(0.99, Math.floor(val) + 0.99);
+      if (mode === "95") return Math.max(0.95, Math.floor(val) + 0.95);
+      if (mode === "whole") return Math.round(val);
+      return Math.round(val * 100) / 100;
+    }
+
+    function computeNewPrice(origStr) {
+      const num = parseFloat(origStr);
+      if (isNaN(num)) return origStr;
+      const mode = document.getElementById("mode").value;
+      const amt = parseFloat(document.getElementById("amount").value) || 0;
+      const rounding = document.getElementById("rounding").value;
+      let out = num;
+      if (mode === "pct_down") out = num * (1 - amt / 100);
+      else if (mode === "pct_up") out = num * (1 + amt / 100);
+      else if (mode === "amt_down") out = num - amt;
+      else if (mode === "amt_up") out = num + amt;
+      else return origStr;
+      return applyRounding(out, rounding).toFixed(2);
+    }
+
+    function getKeptCols() {
+      return SAFE_COLS.filter(c => parsedHeaders.includes(c));
+    }
+
+    function renderPreview() {
+      const kept = getKeptCols();
+      const idx = Object.fromEntries(parsedHeaders.map((h, i) => [h, i]));
+      const variantRows = parsedRows.filter(r => (r[idx["Variant Price"]] || "").trim() !== "");
+      document.getElementById("statRows").textContent = variantRows.length;
+      document.getElementById("statStripped").textContent = Math.max(0, parsedHeaders.length - kept.length);
+
+      const cmpMode = document.getElementById("compareAt").value;
+      const mode = document.getElementById("mode").value;
+      const tbody = document.getElementById("previewBody");
+      tbody.innerHTML = "";
+      variantRows.slice(0, 30).forEach(r => {
+        const handle = r[idx["Handle"]] || "";
+        const opt = [r[idx["Option1 Value"]], r[idx["Option2 Value"]]].filter(Boolean).join(" / ") || "Default";
+        const sku = r[idx["Variant SKU"]] || "—";
+        const origP = r[idx["Variant Price"]] || "";
+        const newP = computeNewPrice(origP);
+        let cmp = r[idx["Variant Compare At Price"]] || "";
+        if (cmpMode === "orig" && (mode === "pct_down" || mode === "amt_down")) cmp = origP;
+        else if (cmpMode === "clear") cmp = "";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${handle}</td><td>${opt}</td><td>${sku}</td><td>${origP !== newP ? `<span class="old">$${origP}</span><span class="new">$${newP}</span>` : `$${origP}`}</td><td>${cmp ? `$${cmp}` : "—"}</td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById("workspace").classList.remove("hidden");
+    }
+
+    function buildCSV(applyEdits) {
+      const kept = getKeptCols();
+      const idx = Object.fromEntries(parsedHeaders.map((h, i) => [h, i]));
+      const cmpMode = document.getElementById("compareAt").value;
+      const mode = document.getElementById("mode").value;
+      const lines = [kept.map(escapeCSV).join(",")];
+      for (const r of parsedRows) {
+        const origP = r[idx["Variant Price"]] || "";
+        const hasPrice = origP.trim() !== "";
+        const outRow = kept.map(col => {
+          const val = r[idx[col]] ?? "";
+          if (!applyEdits || !hasPrice) return val;
+          if (col === "Variant Price") return computeNewPrice(origP);
+          if (col === "Variant Compare At Price") {
+            if (cmpMode === "orig" && (mode === "pct_down" || mode === "amt_down")) return origP;
+            if (cmpMode === "clear") return "";
+          }
+          return val;
+        });
+        lines.push(outRow.map(escapeCSV).join(","));
+      }
+      return lines.join("\n");
+    }
+
+    function downloadText(filename, content) {
+      const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadCSVText(text) {
+      const rows = parseCSV(text);
+      if (rows.length < 2) { alert("Could not find a valid Shopify CSV header and rows."); return; }
+      parsedHeaders = rows[0].map(h => h.trim());
+      if (!parsedHeaders.includes("Handle") || !parsedHeaders.includes("Variant Price")) {
+        alert("This CSV is missing required Shopify columns ('Handle' and 'Variant Price').");
+        return;
+      }
+      parsedRows = rows.slice(1);
+      renderPreview();
+    }
+
+    const dz = document.getElementById("dropzone");
+    const fi = document.getElementById("fileInput");
+    dz.addEventListener("click", () => fi.click());
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+    dz.addEventListener("drop", e => {
+      e.preventDefault(); dz.classList.remove("drag");
+      if (e.dataTransfer.files[0]) e.dataTransfer.files[0].text().then(loadCSVText);
+    });
+    fi.addEventListener("change", () => { if (fi.files[0]) fi.files[0].text().then(loadCSVText); });
+
+    ["mode", "amount", "rounding", "compareAt"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => { if (parsedRows.length) renderPreview(); });
+    });
+
+    document.getElementById("downloadClean").addEventListener("click", () => downloadText("shopify-safe-price-update.csv", buildCSV(true)));
+    document.getElementById("downloadBackup").addEventListener("click", () => downloadText("shopify-original-price-backup.csv", buildCSV(false)));
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      const sample = [
+        "Handle,Title,Body (HTML),Vendor,Option1 Name,Option1 Value,Variant SKU,Variant Inventory Qty,Variant Price,Variant Compare At Price,Image Src",
+        "laser-tumbler-20oz,20oz Laser-Engraved Tumbler,<p>Double-wall</p>,Lingyun,Color,Matte Black,TUM-BLK-20,42,29.99,,https://example.com/1.jpg",
+        "laser-tumbler-20oz,,,,Color,Forest Green,TUM-GRN-20,18,29.99,,",
+        "canvas-tote-bag,Heavyweight Canvas Tote,<p>14oz cotton</p>,Lingyun,Size,Large,TOTE-LRG,65,24.00,28.00,https://example.com/2.jpg",
+        "acrylic-wedding-sign,Custom Acrylic Welcome Sign,<p>24x36 inch</p>,Lingyun,Finish,Frosted,SIGN-2436,9,79.00,,https://example.com/3.jpg"
+      ].join("\n");
+      loadCSVText(sample);
+    });
+  </script>
+</body>
+</html>
